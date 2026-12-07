@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASKFLOW — Жобаларды басқару</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a class="brand" href="#" onclick="showPage('dashboard')">
+            <span class="brand-icon">T</span>
+            TASK<span>FLOW</span>
+        </a>
+
+        <div class="workspace">
+            <div class="workspace-icon">S</div>
+            <div><b>Student Workspace</b><small>Жеке жұмыс кеңістігі</small></div>
+            <span>⌄</span>
+        </div>
+
+        <p class="nav-label">ЖҰМЫС КЕҢІСТІГІ</p>
+        <nav class="nav">
+            <button class="nav-link active" data-page="dashboard" onclick="showPage('dashboard',this)"><span>⌂</span> Басты бет</button>
+            <button class="nav-link" data-page="projects" onclick="showPage('projects',this)"><span>▦</span> Жобалар</button>
+            <button class="nav-link" data-page="tasks" onclick="showPage('tasks',this)"><span>☷</span> Тапсырмалар</button>
+            <button class="nav-link" data-page="board" onclick="showPage('board',this)"><span>▤</span> Kanban тақтасы</button>
+            <button class="nav-link" data-page="calendar" onclick="showPage('calendar',this)"><span>▦</span> Күнтізбе</button>
+            <button class="nav-link" data-page="files" onclick="showPage('files',this)"><span>▱</span> Файлдар</button>
+        </nav>
+
+        <p class="nav-label">БАСҚАРУ</p>
+        <nav class="nav">
+            <button class="nav-link" data-page="team" onclick="showPage('team',this)"><span>♧</span> Команда</button>
+            <button class="nav-link" data-page="analytics" onclick="showPage('analytics',this)"><span>▥</span> Аналитика</button>
+            <button class="nav-link" data-page="history" onclick="showPage('history',this)"><span>◷</span> Жоба тарихы</button>
+            <button class="nav-link" data-page="notifications" onclick="showPage('notifications',this)"><span>♧</span> Хабарламалар <i id="notificationBadge">3</i></button>
+        </nav>
+
+        <p class="nav-label">ЖЕКЕ БӨЛІМ</p>
+        <nav class="nav">
+            <button class="nav-link" data-page="profile" onclick="showPage('profile',this)"><span>◎</span> Профиль</button>
+            <button class="nav-link" data-page="settings" onclick="showPage('settings',this)"><span>⚙</span> Баптаулар</button>
+            <button class="nav-link" data-page="help" onclick="showPage('help',this)"><span>?</span> Көмек</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="mini-profile">
+                <div class="avatar">S</div>
+                <div><b id="sideName">Сабина Канатова</b><small>Студент</small></div>
+                <button onclick="showPage('profile')">•••</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumbs">Workspace <span>/</span> <b id="breadcrumb">Басты бет</b></div>
+            <div class="top-actions">
+                <label class="search-box">⌕ <input id="globalSearch" placeholder="Іздеу..." onkeydown="if(event.key==='Enter')globalFind()"></label>
+                <button class="icon-btn" onclick="showPage('notifications')" title="Хабарламалар">♧<i></i></button>
+                <div class="top-avatar" id="topAvatar">S</div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+            <div class="welcome-row">
+                <div><p class="eyebrow">СЕЙСЕНБІ, 8 ЖЕЛТОҚСАН</p><h1>Қайырлы күн, Сабина! <span>✳</span></h1><p class="muted">Бүгінгі жұмыстарыңды бірге жоспарлайық.</p></div>
+                <button class="primary-btn" onclick="openProjectModal()">＋ Жаңа жоба</button>
+            </div>
+
+            <div class="hero">
+                <div class="hero-content"><span class="hero-tag">СЕНІҢ ЖҰМЫС КЕҢІСТІГІҢ</span><h2>Идеяларыңды нақты<br>нәтижеге айналдыр.</h2><p>Барлық жобаларың мен тапсырмаларың бір жерде.</p><button class="hero-btn" onclick="showPage('projects')">Жобаларды көру <span>↗</span></button></div>
+                <div class="hero-art"><div class="art-circle circle-one"></div><div class="art-circle circle-two"></div><div class="art-card"><span>PROJECT</span><b>Creative work</b><div class="art-line"></div><div class="art-dots">● ● ●</div></div><div class="art-star">✳</div></div>
+            </div>
+
+            <div class="section-heading"><div><p class="eyebrow">ЖАЛПЫ КӨРСЕТКІШТЕР</p><h2>Жұмыс статистикасы</h2></div><span class="muted">Осы апта</span></div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-top"><span>Барлық жобалар</span><span class="stat-icon">▦</span></div><h2 id="projectCount">0</h2><small>Жалпы жобалар саны</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Тапсырмалар</span><span class="stat-icon">☷</span></div><h2 id="taskCount">0</h2><small>Барлық тапсырмалар</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Орындалған</span><span class="stat-icon green">✓</span></div><h2 id="doneCount">0</h2><small>Сәтті аяқталған</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Орташа нәтиже</span><span class="stat-icon">↗</span></div><h2 id="progressCount">0%</h2><small>Жобалардың прогресі</small></div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel"><div class="panel-heading"><div><p class="eyebrow">СОҢҒЫ ЖҰМЫСТАР</p><h3>Менің жобаларым</h3></div><button class="text-btn" onclick="showPage('projects')">Барлығын көру ↗</button></div><div class="project-list" id="recentProjects"></div></div>
+                <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ЖОСПАР</p><h3>Алдағы тапсырмалар</h3></div><button class="text-btn" onclick="showPage('tasks')">Барлығы ↗</button></div><div id="upcomingTasks" class="upcoming-list"></div></div>
+            </div>
+
+            <div class="panel quick-panel"><div><p class="eyebrow">ЖЫЛДАМ ӘРЕКЕТТЕР</p><h3>Неден бастаймыз?</h3></div><div class="quick-actions"><button onclick="openTaskModal()"><span>＋</span> Тапсырма қосу</button><button onclick="openProjectModal()"><span>▦</span> Жоба құру</button><button onclick="showPage('calendar')"><span>▦</span> Күнтізбені ашу</button><button onclick="showPage('analytics')"><span>▥</span> Есептерді көру</button></div></div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="page" id="projects">
+            <div class="page-heading"><div><p class="eyebrow">ЖОБАЛАР БӨЛІМІ</p><h1>Барлық жобалар</h1><p class="muted">Жобаларыңды бір жерден басқар.</p></div><button class="primary-btn" onclick="openProjectModal()">＋ Жоба қосу</button></div>
+            <div class="filter-bar"><input id="projectSearch" placeholder="Жоба атауын іздеу..." oninput="renderProjects()"><select id="projectFilter" onchange="renderProjects()"><option value="">Барлық мәртебе</option><option>Белсенді</option><option>Аяқталды</option><option>Жоспарда</option></select><select id="projectSort" onchange="sortProjects()"><option value="new">Жаңалары</option><option value="name">Атауы бойынша</option><option value="progress">Прогресс бойынша</option></select></div>
+            <div class="project-grid" id="projectGrid"></div>
+        </section>
+
+        <!-- TASKS -->
+        <section class="page" id="tasks">
+            <div class="page-heading"><div><p class="eyebrow">КҮНДЕЛІКТІ ЖҰМЫС</p><h1>Тапсырмалар</h1><p class="muted">Барлық міндеттеріңді бақыла.</p></div><button class="primary-btn" onclick="openTaskModal()">＋ Тапсырма қосу</button></div>
+            <div class="task-summary" id="taskSummary"></div>
+            <div class="filter-bar"><input id="taskSearch" placeholder="Тапсырманы іздеу..." oninput="renderTasks()"><select id="statusFilter" onchange="renderTasks()"><option value="">Барлық мәртебе</option><option>Күтілуде</option><option>Орындалуда</option><option>Орындалды</option></select><select id="priorityFilter" onchange="renderTasks()"><option value="">Барлық басымдық</option><option>Жоғары</option><option>Орташа</option><option>Төмен</option></select><button class="secondary-btn" onclick="exportCSV()">↓ CSV жүктеу</button></div>
+            <div class="table-panel"><table><thead><tr><th>ТАПСЫРМА</th><th>ЖОБА</th><th>БАСЫМДЫҚ</th><th>МӘРТЕБЕ</th><th>МЕРЗІМІ</th><th>ӘРЕКЕТ</th></tr></thead><tbody id="taskTable"></tbody></table></div>
+        </section>
+
+        <!-- BOARD -->
+        <section class="page" id="board">
+            <div class="page-heading"><div><p class="eyebrow">ЖҰМЫС ПРОЦЕСІ</p><h1>Kanban тақтасы</h1><p class="muted">Тапсырмаларды кезеңдер бойынша бақыла.</p></div><button class="primary-btn" onclick="openTaskModal()">＋ Тапсырма</button></div>
+            <div class="kanban-board" id="kanbanBoard"></div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section class="page" id="calendar">
+            <div class="page-heading"><div><p class="eyebrow">МЕРЗІМДЕР</p><h1>Күнтізбе</h1><p class="muted">Жоспарланған тапсырмалар мен маңызды күндер.</p></div><button class="primary-btn" onclick="openTaskModal()">＋ Жоспар қосу</button></div>
+            <div class="panel calendar-panel"><div class="calendar-toolbar"><button class="round-btn" onclick="changeMonth(-1)">←</button><h2 id="monthTitle"></h2><button class="round-btn" onclick="changeMonth(1)">→</button><button class="secondary-btn" onclick="goToday()">Бүгін</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
+        </section>
+
+        <!-- FILES -->
+        <section class="page" id="files">
+            <div class="page-heading"><div><p class="eyebrow">ҚҰЖАТТАР</p><h1>Файлдар мен құжаттар</h1><p class="muted">Жобаларыңа қатысты файлдарды басқар.</p></div><label class="primary-btn upload-label">＋ Файл жүктеу<input type="file" id="fileUpload" multiple hidden onchange="uploadFiles(this.files)"></label></div>
+            <div class="file-info"><span>▱</span><div><b>Файл кеңістігі</b><small>Файл атаулары осы браузерде сақталады.</small></div></div>
+            <div class="file-grid" id="fileGrid"></div>
+        </section>
+
+        <!-- TEAM -->
+        <section class="page" id="team">
+            <div class="page-heading"><div><p class="eyebrow">БІРЛЕСКЕН ЖҰМЫС</p><h1>Команда</h1><p class="muted">Жобаға қатысушылар мен олардың рөлдері.</p></div><button class="primary-btn" onclick="addMember()">＋ Қатысушы қосу</button></div>
+            <div class="team-grid" id="teamGrid"></div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="page" id="analytics">
+            <div class="page-heading"><div><p class="eyebrow">НӘТИЖЕЛЕР</p><h1>Аналитика және есептер</h1><p class="muted">Жұмыстың орындалу көрсеткіштері.</p></div><button class="secondary-btn" onclick="exportCSV()">↓ Есепті жүктеу</button></div>
+            <div class="stats-grid" id="reportStats"></div>
+            <div class="dashboard-grid"><div class="panel"><p class="eyebrow">ТАПСЫРМАЛАР</p><h3>Мәртебелер бойынша</h3><div id="statusChart" class="chart-area"></div></div><div class="panel"><p class="eyebrow">БАСЫМДЫҚ</p><h3>Тапсырма басымдығы</h3><div id="priorityChart" class="chart-area"></div></div></div>
+            <div class="panel"><p class="eyebrow">ЖОБАЛАР</p><h3>Жобалардың орындалуы</h3><div id="projectReport"></div></div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="page" id="history">
+            <div class="page-heading"><div><p class="eyebrow">БЕЛСЕНДІЛІК</p><h1>Жоба тарихы</h1><p class="muted">Жүйеде орындалған соңғы әрекеттер.</p></div><button class="secondary-btn" onclick="clearHistory()">Тарихты тазарту</button></div>
+            <div class="panel"><div class="timeline" id="historyList"></div></div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="page" id="notifications">
+            <div class="page-heading"><div><p class="eyebrow">ЖАҢАЛЫҚТАР</p><h1>Хабарламалар</h1><p class="muted">Жобаларыңдағы соңғы жаңалықтар.</p></div><button class="secondary-btn" onclick="markAllRead()">Барлығын оқылды деп белгілеу</button></div>
+            <div class="panel" id="notificationList"></div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="page" id="profile">
+            <div class="page-heading"><div><p class="eyebrow">ЖЕКЕ АҚПАРАТ</p><h1>Менің профилім</h1><p class="muted">Жеке мәліметтеріңді жаңарт.</p></div></div>
+            <div class="profile-layout"><div class="panel profile-card"><div class="profile-avatar" id="profileAvatar">S</div><h2 id="profileDisplayName">Сабина Канатова</h2><p class="muted">TASKFLOW қолданушысы</p><span class="pill">Белсенді аккаунт</span></div><div class="panel"><h3>Профиль ақпараты</h3><div class="form-grid"><label>Аты-жөні<input id="profileName" value="Сабина Канатова"></label><label>Email<input id="profileEmail" type="email" placeholder="email@example.com"></label><label>Мамандығы<input id="profileRole" placeholder="Мысалы: IT студенті"></label><label>Қала<input id="profileCity" placeholder="Астана"></label></div><button class="primary-btn" onclick="saveProfile()">Өзгерістерді сақтау</button></div></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" id="settings">
+            <div class="page-heading"><div><p class="eyebrow">ЖҮЙЕ</p><h1>Баптаулар</h1><p class="muted">Қолданба көрінісі мен деректерін басқар.</p></div></div>
+            <div class="panel settings-panel"><div class="setting-row"><div><b>Қараңғы режим</b><small>Сайттың түс көрінісін ауыстыру.</small></div><label class="switch"><input type="checkbox" id="darkMode" onchange="toggleDarkMode()"><span></span></label></div><div class="setting-row"><div><b>Хабарламалар</b><small>Жаңа әрекеттер туралы ескерту.</small></div><label class="switch"><input type="checkbox" id="notificationsEnabled" checked><span></span></label></div><div class="setting-row"><div><b>Деректерді экспорттау</b><small>Тапсырмалар тізімін CSV форматында сақтау.</small></div><button class="secondary-btn" onclick="exportCSV()">Экспорттау</button></div><div class="setting-row"><div><b>Демо деректерді қалпына келтіру</b><small>Жобалар мен тапсырмаларды бастапқы күйге қайтару.</small></div><button class="danger-btn" onclick="resetData()">Қалпына келтіру</button></div></div>
+        </section>
+
+        <!-- HELP -->
+        <section class="page" id="help">
+            <div class="page-heading"><div><p class="eyebrow">ҚОЛДАУ ОРТАЛЫҒЫ</p><h1>Көмек және қолдау</h1><p class="muted">TASKFLOW жүйесін қолдану жөніндегі нұсқаулық.</p></div></div>
+            <div class="help-grid"><div class="panel"><span class="help-icon">▦</span><h3>Жоба құру</h3><p>«Жобалар» бөліміне кіріп, «Жоба қосу» батырмасын бас. Атауын, сипаттамасын және прогресін енгіз.</p></div><div class="panel"><span class="help-icon">☷</span><h3>Тапсырма қосу</h3><p>Тапсырма атауын, жобасын, басымдығын, мәртебесін және орындалу мерзімін таңда.</p></div><div class="panel"><span class="help-icon">▥</span><h3>Есептерді қарау</h3><p>Аналитика бөлімінде орындалған және күтілудегі тапсырмалар статистикасын көр.</p></div><div class="panel"><span class="help-icon">⚙</span><h3>Баптаулар</h3><p>Қараңғы режимді қосуға, деректерді экспорттауға және демо деректерді қалпына келтіруге болады.</p></div></div>
+            <div class="panel contact-panel"><div><p class="eyebrow">СҰРАҚТАРЫҢ БАР МА?</p><h2>Бізбен байланыс</h2><p class="muted">Хабарламаңды жазып қалдыр.</p></div><textarea id="supportMessage" placeholder="Хабарлама мәтіні..."></textarea><button class="primary-btn" onclick="sendSupport()">Хабарлама жіберу ↗</button></div>
+        </section>
+
+        <footer class="footer"><span>© 2026 TASKFLOW</span><span>Жоспарла. Орында. Нәтижеге жет.</span></footer>
+    </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><div><p class="eyebrow">TASKFLOW FORM</p><h2 id="modalTitle">Жаңа жазба</h2></div><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form id="entryForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="secondary-btn" onclick="closeModal()">Болдырмау</button><button type="submit" class="primary-btn">Сақтау</button></div></form>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
+ 
